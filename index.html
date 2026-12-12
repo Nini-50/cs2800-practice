@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 2800 Practice</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f5f8;margin:0;color:#222}
+main{max-width:680px;margin:0 auto;padding:20px}
+h1{font-size:1.4rem}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px #0001}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button,select{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer}
+button.opt{display:block;width:100%;text-align:left;margin:8px 0}
+button.opt:hover:not(:disabled){background:#eef}
+.right{background:#d4f5d4!important;border-color:#3a3}
+.wrong{background:#fbd5d5!important;border-color:#c33}
+.x{margin-top:12px;padding:10px;background:#f0f0f6;border-radius:8px}
+.meta{color:#666;font-size:.85rem;margin-bottom:8px}
+.primary{background:#3b5bdb;color:#fff;border-color:#3b5bdb}
+</style>
+</head>
+<body>
+<main>
+<h1>CS 2800 Practice</h1>
+<div class="bar">
+  <select id="exam"><option value="">All exams</option><option>Prelim 1</option><option>Prelim 2</option><option>Final</option></select>
+  <select id="topic"><option value="">All topics</option></select>
+  <button id="start" class="primary">Start / Shuffle</button>
+</div>
+<div class="card" id="card"></div>
+</main>
+<script src="questions.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let deck=[],i=0,score=0,answered=false;
+const topics=[...new Set(QUESTIONS.map(q=>q.t))].sort();
+topics.forEach(t=>{const o=document.createElement('option');o.textContent=t;$('topic').append(o)});
+function render(){if(window.renderMathInElement)renderMathInElement($('card'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});else setTimeout(render,100)}
+function start(){
+  deck=QUESTIONS.filter(q=>(!$('exam').value||q.e===$('exam').value)&&(!$('topic').value||q.t===$('topic').value));
+  for(let k=deck.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[deck[k],deck[j]]=[deck[j],deck[k]]}
+  i=0;score=0;show();
+}
+function show(){
+  const c=$('card');
+  if(!deck.length){c.textContent='No questions match.';return}
+  if(i>=deck.length){c.innerHTML=`<h2>Done!</h2><p>Score: ${score} / ${deck.length}</p>`;return}
+  const q=deck[i];answered=false;
+  c.innerHTML=`<div class="meta">${q.e} · ${q.t} · ${i+1}/${deck.length} · score ${score}</div><p>${q.q}</p>`;
+  q.o.forEach((o,k)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o;b.onclick=()=>pick(b,k);c.append(b)});
+  render();
+}
+function pick(b,k){
+  if(answered)return;answered=true;
+  const q=deck[i],btns=[...document.querySelectorAll('.opt')];
+  btns.forEach(x=>x.disabled=true);
+  btns[q.a].classList.add('right');
+  if(k===q.a)score++;else b.classList.add('wrong');
+  const d=document.createElement('div');d.className='x';d.innerHTML=q.x;
+  const n=document.createElement('button');n.className='primary';n.style.marginTop='10px';n.textContent='Next';
+  n.onclick=()=>{i++;show()};
+  $('card').append(d,n);render();
+}
+$('start').onclick=start;
+start();
+</script>
+</body>
+</html>
