@@ -35,6 +35,7 @@ button.opt:hover:not(:disabled){background:#ffd6e4}
 </main>
 <script src="questions.js"></script>
 <script src="hints.js"></script>
+<script src="background.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 QUESTIONS.forEach((q,k)=>q.h=HINTS[k]);
@@ -54,6 +55,8 @@ function show(){
   const q=deck[i];answered=false;
   c.innerHTML=`<div class="meta">${q.e} · ${q.t} · ${i+1}/${deck.length} · score ${score}</div><p>${q.q}</p>`;
   q.o.forEach((o,k)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o;b.onclick=()=>pick(b,k);c.append(b)});
+  const bg=document.createElement('details');bg.style.marginTop='8px';bg.innerHTML='<summary>Background: '+q.t+'</summary><div class="x">'+BACKGROUND[q.t]+'</div>';
+  c.append(bg);
   const hb=document.createElement('button');hb.id='hint';hb.textContent='Hint';hb.style.marginTop='8px';
   hb.onclick=()=>{hb.outerHTML='<div class="x" id="hintbox">Hint: '+q.h+'</div>'};
   c.append(hb);
