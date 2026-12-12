@@ -34,8 +34,10 @@ button.opt:hover:not(:disabled){background:#ffd6e4}
 <div class="card" id="card"></div>
 </main>
 <script src="questions.js"></script>
+<script src="hints.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+QUESTIONS.forEach((q,k)=>q.h=HINTS[k]);
 let deck=[],i=0,score=0,answered=false;
 const topics=[...new Set(QUESTIONS.map(q=>q.t))].sort();
 topics.forEach(t=>{const o=document.createElement('option');o.textContent=t;$('topic').append(o)});
@@ -52,12 +54,16 @@ function show(){
   const q=deck[i];answered=false;
   c.innerHTML=`<div class="meta">${q.e} · ${q.t} · ${i+1}/${deck.length} · score ${score}</div><p>${q.q}</p>`;
   q.o.forEach((o,k)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o;b.onclick=()=>pick(b,k);c.append(b)});
+  const hb=document.createElement('button');hb.id='hint';hb.textContent='Hint';hb.style.marginTop='8px';
+  hb.onclick=()=>{hb.outerHTML='<div class="x" id="hintbox">Hint: '+q.h+'</div>'};
+  c.append(hb);
   render();
 }
 function pick(b,k){
   if(answered)return;answered=true;
   const q=deck[i],btns=[...document.querySelectorAll('.opt')];
   btns.forEach(x=>x.disabled=true);
+  const hh=$('hint');if(hh)hh.remove();
   btns[q.a].classList.add('right');
   if(k===q.a)score++;else b.classList.add('wrong');
   const d=document.createElement('div');d.className='x';d.innerHTML=q.x;
